@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phở Cô Lan - Hệ Thống Quản Lý Nội Bộ Cao Cấp</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons Chống Lỗi Hiển Thị -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+        .screen-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="flex justify-center items-center min-h-screen p-4 md:p-8 select-none">
+
+    <!-- KHUNG ĐIỆN THOẠI CAO CẤP -->
+    <div class="w-full max-w-[420px] h-[880px] bg-slate-50 rounded-[55px] shadow-[0_35px_80px_-15px_rgba(0,0,0,0.8)] border-[14px] border-slate-900 overflow-hidden flex flex-col justify-between relative ring-1 ring-white/10">
+        
+        <!-- TAI THỎ DYNAMIC ISLAND -->
+        <div class="absolute top-3 left-1/2 -translate-x-1/2 w-32 h-6 bg-black rounded-full z-50 flex items-center justify-between px-3.5 text-[10px] text-white/40">
+            <span class="text-white/80 font-bold scale-90">9:41</span>
+            <div class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></div>
+            <div class="flex items-center gap-1.5 text-[8px]">
+                <i class="fa-solid fa-signal"></i>
+                <i class="fa-solid fa-wifi"></i>
+                <i class="fa-solid fa-battery-three-quarters text-[9px]"></i>
+            </div>
+        </div>
+
+        <!-- TOAST THÔNG BÁO HỆ THỐNG -->
+        <div id="toast" class="absolute top-12 left-4 right-4 bg-slate-950/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl text-xs font-semibold shadow-2xl z-50 transform -translate-y-28 opacity-0 screen-transition flex items-center gap-3 border border-white/10">
+            <div class="w-2 h-2 bg-blue-500 rounded-full animate-ping" id="toast-dot"></div>
+            <span id="toast-text">Thông báo hệ thống</span>
+        </div>
+
+        <!-- CONTAINER CÁC MÀN HÌNH -->
+        <div class="flex-1 flex flex-col min-h-0 relative">
+
+            <!-- =========================================================================
+                 MÀN HÌNH 1: TRANG CHỦ (DASHBOARD)
+            ========================================================================= -->
+            <div id="main-screen" class="screen screen-transition p-6 overflow-y-auto flex-1 space-y-6 custom-scroll pt-14 pb-6">
+                
+                <!-- Thanh Tiêu Đề Đầu Trang -->
+                <div class="flex justify-between items-center">
+                    <div>
+                        <span class="text-slate-400 text-xs font-bold uppercase tracking-wider">Hệ thống nội bộ</span>
+                        <h1 class="text-2xl font-black text-slate-900 tracking-tight mt-0.5 flex items-center gap-2">
+                            Phở Cô Lan <span class="text-[10px] bg-red-100 text-red-600 px-2 py-0.5 rounded-full font-extrabold tracking-normal">Premium</span>
+                        </h1>
+                    </div>
+                    <div onclick="goToScreen('settings-screen', 'settings-nav')" class="w-11 h-11 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center text-white font-black text-sm shadow-lg shadow-blue-500/30 cursor-pointer active:scale-95 transition-transform">
+                        CL
+                    </div>
+                </div>
+
+                <!-- Khối Thống Kê Tài Chính -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div onclick="goToScreen('report-screen', 'report-nav')" class="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm cursor-pointer active:scale-95 transition-all hover:border-blue-200 group">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Doanh thu nay</span>
+                            <div class="w-6 h-6 bg-blue-50 rounded-lg flex items-center justify-center group-hover:bg-blue-100 transition-colors"><i class="fa-solid fa-chart-line text-[10px] text-blue-600"></i></div>
+                        </div>
+                        <span class="text-2xl font-black text-slate-900 tracking-tight">3.450.000đ</span>
+                        <span class="text-[10px] text-emerald-600 font-bold block mt-1"><i class="fa-solid fa-arrow-trend-up mr-0.5"></i> +8.4% so với hôm qua</span>
+                    </div>
+                    
+                    <div onclick="goToScreen('report-screen', 'report-nav')" class="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm cursor-pointer active:scale-95 transition-all hover:border-emerald-200 group">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Lợi nhuận tháng</span>
+                            <div class="w-6 h-6 bg-emerald-50 rounded-lg flex items-center justify-center group-hover:bg-emerald-100 transition-colors"><i class="fa-solid fa-wallet text-[10px] text-emerald-600"></i></div>
+                        </div>
+                        <span class="text-2xl font-black text-emerald-600 tracking-tight">+12%</span>
+                        <span class="text-[10px] text-slate-400 font-medium block mt-1">Vượt chỉ tiêu quý I</span>
+                    </div>
+                </div>
+
+                <!-- KHÔI PHỤC VÀ SỬA LỖI: Lưới 4 Phím Chức Năng (Hiện đầy đủ icon theo image_18c1d9.png) -->
+                <div class="bg-white p-4 rounded-3xl border border-slate-100 shadow-xs grid grid-cols-4 gap-2.5 text-center">
+                    <button onclick="goToScreen('thuchi-screen')" class="flex flex-col items-center group cursor-pointer active:scale-90 transition-transform">
+                        <div class="w-12 h-12 bg-blue-50 group-hover:bg-blue-600 text-blue-600 group-hover:text-white rounded-2xl flex items-center justify-center mb-2 transition-all shadow-xs">
+                            <i class="fa-solid fa-file-invoice-dollar text-base"></i>
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-700 tracking-tight">Ghi thu chi</span>
+                    </button>
+                    
+                    <button onclick="goToScreen('camera-screen')" class="flex flex-col items-center group cursor-pointer active:scale-90 transition-transform">
+                        <!-- Đã sửa: Nền xanh indigo mượt mà, icon camera quét hóa đơn hiện rõ ràng chuẩn chỉ -->
+                        <div class="w-12 h-12 bg-indigo-50 group-hover:bg-indigo-600 text-indigo-600 group-hover:text-white rounded-2xl flex items-center justify-center mb-2 transition-all shadow-xs">
+                            <i class="fa-solid fa-qrcode text-base"></i>
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-700 tracking-tight">Quét hóa đơn</span>
+                    </button>
+                    
+                    <button onclick="goToScreen('create-order-screen')" class="flex flex-col items-center group cursor-pointer active:scale-90 transition-transform">
+                        <!-- Đã sửa: Nền hồng phấn dịu nhẹ, chứa icon tạo đơn / gọi món chuẩn không lỗi màu -->
+                        <div class="w-12 h-12 bg-rose-50 group-hover:bg-rose-600 text-rose-600 group-hover:text-white rounded-2xl flex items-center justify-center mb-2 transition-all shadow-xs">
+                            <i class="fa-solid fa-receipt text-base"></i>
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-700 tracking-tight">Tạo đơn</span>
+                    </button>
+                    
+                    <button onclick="goToScreen('warehouse-screen')" class="flex flex-col items-center group cursor-pointer active:scale-90 transition-transform">
+                        <div class="w-12 h-12 bg-amber-50 group-hover:bg-amber-600 text-amber-700 group-hover:text-white rounded-2xl flex items-center justify-center mb-2 transition-all shadow-xs">
+                            <i class="fa-solid fa-boxes-stacked text-base"></i>
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-700 tracking-tight">Kho hàng</span>
+                    </button>
+                </div>
+
+                <!-- Banner Cảnh báo Tồn kho -->
+                <div onclick="goToScreen('warehouse-screen')" class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/70 rounded-2xl p-4 flex items-start gap-3.5 cursor-pointer hover:shadow-md transition-all relative overflow-hidden group">
+                    <div class="absolute right-0 bottom-0 text-amber-200/30 text-7xl translate-y-4 translate-x-2 font-black group-hover:scale-110 transition-transform"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="w-9 h-9 bg-amber-500 rounded-xl flex items-center justify-center text-white shrink-0 shadow-md shadow-amber-500/20"><i class="fa-solid fa-triangle-exclamation text-sm"></i></div>
+                    <div class="space-y-0.5 z-10">
+                        <h4 class="text-xs font-bold text-amber-800">Cảnh báo tồn kho hệ thống</h4>
+                        <p class="text-xs font-medium text-amber-700 leading-snug">Bánh phở tươi sắp hết — <span class="font-extrabold text-orange-600 underline decoration-2">còn đủ dùng 1 ngày</span></p>
+                    </div>
+                </div>
+
+                <!-- Khối Trợ lý Trí tuệ Nhân tạo AI -->
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center px-1">
+                        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles text-indigo-500 text-xs"></i> Trợ lý thông minh AI</h3>
+                        <span class="text-[10px] text-indigo-600 font-bold bg-indigo-50 px-2 py-0.5 rounded-md">Realtime</span>
+                    </div>
+                    <div onclick="openAiModal()" class="bg-gradient-to-br from-indigo-600 to-blue-600 text-white rounded-3xl p-5 flex flex-col gap-4 cursor-pointer hover:shadow-xl hover:shadow-indigo-500/20 active:scale-[0.99] transition-all relative overflow-hidden">
+                        <div class="absolute -right-8 -top-8 w-24 h-24 bg-white/10 rounded-full blur-xl"></div>
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-9 h-9 bg-white/10 backdrop-blur-md rounded-xl flex items-center justify-center text-amber-300 text-base shadow-inner"><i class="fa-solid fa-lightbulb"></i></div>
+                            <p class="text-xs font-medium leading-relaxed text-indigo-50">
+                                "Chi phí nguyên liệu tuần này đang tăng 18% so với tuần trước, nguyên nhân chủ yếu do giá biến động mạnh từ thịt bò đầu mối..."
+                            </p>
+                        </div>
+                        <div class="flex justify-between items-center border-t border-white/10 pt-3 text-[10px] text-indigo-200">
+                            <span class="font-medium"><i class="fa-solid fa-eye mr-1"></i> Bấm để xem chi tiết giải pháp</span>
+                            <i class="fa-solid fa-arrow-right-long animate-pulse"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nhật ký bán hàng gần đây -->
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center px-1">
+                        <h3 class="text-sm font-bold text-slate-800">Nhật ký dòng tiền hôm nay</h3>
+                        <span class="text-[11px] text-slate-400 font-medium">Cập nhật 1 phút trước</span>
+                    </div>
+                    <div class="bg-white rounded-3xl border border-slate-100 p-4 divide-y divide-slate-100 space-y-3 shadow-xs">
+                        <div class="flex justify-between items-center pt-0">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 bg-slate-50 rounded-lg flex items-center justify-center text-slate-700 text-xs font-bold">11:45</div>
+                                <div>
+                                    <h5 class="text-xs font-bold text-slate-800">Đơn hàng bàn số 4</h5>
+                                    <p class="text-[10px] text-slate-400">3 bát phở bò chín + quẩy</p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-black text-slate-900">+145.000đ</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 bg-slate-50 rounded-lg flex items-center justify-center text-slate-700 text-xs font-bold">10:15</div>
+                                <div>
+                                    <h5 class="text-xs font-bold text-slate-800">Đơn mang về - Chị Thảo</h5>
+                                    <p class="text-[10px] text-slate-400">2 bắp trần + nước tiết</p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-black text-slate-900">+110.000đ</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 bg-amber-50 rounded-lg flex items-center justify-center text-amber-700 text-xs font-bold">09:00</div>
+                                <div>
+                                    <h5 class="text-xs font-bold text-slate-800">Chi nhập hành lá, rau thơm</h5>
+                                    <p class="text-[10px] text-slate-400">Mua lẻ chợ dân sinh</p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-black text-red-600">-85.000đ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =========================================================================
+                 MÀN HÌNH 2: GHI THU CHI CHI TIẾT
+            ========================================================================= -->
+            <div id="thuchi-screen" class="screen screen-transition p-6 overflow-y-auto flex-1 space-y-5 custom-scroll pt-14 pb-6 hidden bg-slate-50">
+                <div class="flex items-center justify-between">
+                    <button onclick="goToScreen('main-screen', 'home-nav')" class="w-10 h-10 bg-white shadow-xs rounded-xl flex items-center justify-center text-slate-700 cursor-pointer active:scale-90 transition-transform"><i class="fa-solid fa-chevron-left text-sm"></i></button>
+                    <h2 class="text-base font-bold text-slate-900">Ghi Chép Sổ Sách</h2>
+                    <div class="w-10"></div>
+                </div>
+                
+                <!-- Bảng nhập tiền -->
+                <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-xs space-y-2 text-center">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Số tiền thu chi (đ)</span>
+                    <div class="flex items-center justify-center gap-1">
+                        <input id="money-input" type="text" value="350.000" class="w-full bg-transparent text-3xl font-black text-slate-900 text-center focus:outline-hidden tracking-tight">
+                    </div>
+                </div>
+
+                <!-- Tab lựa chọn loại quỹ -->
+                <div class="grid grid-cols-2 gap-3" id="thuchi-toggle">
+                    <button onclick="toggleThuChi(this, 'thu')" class="py-3 bg-white border border-slate-200 text-slate-500 rounded-2xl font-bold text-xs cursor-pointer transition-all active:scale-95 shadow-xs"><i class="fa-solid fa-circle-arrow-up mr-1.5 text-emerald-500"></i>Khoản Thu</button>
+                    <button onclick="toggleThuChi(this, 'chi')" class="py-3 bg-rose-600 text-white rounded-2xl font-bold text-xs cursor-pointer transition-all active:scale-95 shadow-md shadow-rose-600/20"><i class="fa-solid fa-circle-arrow-down mr-1.5"></i>Khoản Chi</button>
+                </div>
+
+                <!-- Form thông tin -->
+                <div class="space-y-4">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold text-slate-700 px-1 block">Nội dung ghi chú</label>
+                        <input id="thuchi-note" type="text" placeholder="Ví dụ: Tiền mua 15kg thịt bò tái thăn..." class="w-full p-3.5 bg-white border border-slate-200 rounded-2xl text-xs font-medium focus:outline-hidden focus:border-blue-500 shadow-xs">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-bold text-slate-700 px-1 block">Hình thức dòng tiền</label>
+                        <div class="grid grid-cols-3 gap-2" id="payment-methods">
+                            <button onclick="selectPayment(this)" class="p-2.5 bg-blue-50 border border-blue-200 text-blue-700 rounded-xl font-bold text-[10px]">Tiền mặt</button>
+                            <button onclick="selectPayment(this)" class="p-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl font-medium text-[10px]">Chuyển khoản</button>
+                            <button onclick="selectPayment(this)" class="p-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl font-medium text-[10px]">Ví điện tử</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Đề xuất danh mục chi nhanh cho quán phở -->
+                <div class="space-y-2.5">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide block px-1">Mẫu nhập nhanh cho quán</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="fillQuickThuChi(250000, 'Nhập bánh phở tươi buổi sáng')" class="p-3 bg-white border border-slate-100 rounded-xl text-left text-xs font-medium text-slate-700 cursor-pointer hover:bg-slate-100 transition-colors">
+                            <span class="block text-base mb-1">🍜</span>
+                            <span class="font-bold block text-slate-900">Bánh phở tươi</span>
+                            <span class="text-[10px] text-slate-400">250.000đ</span>
+                        </button>
+                        <button onclick="fillQuickThuChi(1200000, 'Nhập thịt bò thăn tươi ngon')" class="p-3 bg-white border border-slate-100 rounded-xl text-left text-xs font-medium text-slate-700 cursor-pointer hover:bg-slate-100 transition-colors">
+                            <span class="block text-base mb-1">🥩</span>
+                            <span class="font-bold block text-slate-900">Thịt bò tươi</span>
+                            <span class="text-[10px] text-slate-400">1.200.000đ</span>
+                        </button>
+                        <button onclick="fillQuickThuChi(300000, 'Mua gia vị thảo quả, quế hồi, mỳ chính')" class="p-3 bg-white border border-slate-100 rounded-xl text-left text-xs font-medium text-slate-700 cursor-pointer hover:bg-slate-100 transition-colors">
+                            <span class="block text-base mb-1">🪵</span>
+                            <span class="font-bold block text-slate-900">Quế hồi gia vị</span>
+                            <span class="text-[10px] text-slate-400">300.000đ</span>
+                        </button>
+                        <button onclick="fillQuickThuChi(80000, 'Mua rau thơm hành hoa chanh ớt')" class="p-3 bg-white border border-slate-100 rounded-xl text-left text-xs font-medium text-slate-700 cursor-pointer hover:bg-slate-100 transition-colors">
+                            <span class="block text-base mb-1">🌱</span>
+                            <span class="font-bold block text-slate-900">Rau thơm hành lá</span>
+                            <span class="text-[10px] text-slate-400">80.000đ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="saveThuChi()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 rounded-2xl cursor-pointer active:scale-[0.98] transition-all shadow-xl shadow-slate-900/10 text-xs uppercase tracking-wider mt-4">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> Xác nhận ghi sổ cái
+                </button>
+            </div>
+
+            <!-- =========================================================================
+                 MÀN HÌNH 3: CAMERA QUÉT HOÁ ĐƠN THÔNG MINH
+            ========================================================================= -->
+            <div id="camera-screen" class="screen screen-transition flex-1 flex flex-col justify-between bg-slate-950 text-white hidden pt-12">
+                <!-- Thanh điều hướng trên cùng camera -->
+                <div class="p-6 flex justify-between items-center bg-gradient-to-b from-black/80 to-transparent z-10">
+                    <button onclick="goToScreen('main-screen', 'home-nav')" class="w-10 h-10 bg-white/10 active:bg-white/20 rounded-xl flex items-center justify-center text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                    <div class="text-center">
+                        <span class="text-xs font-bold text-gray-200 tracking-wide block">Quét Hoá Đơn Tự Động</span>
+                        <span class="text-[9px] text-blue-400 font-bold">HỆ THỐNG NHẬN DIỆN AI OCR</span>
+                    </div>
+                    <button onclick="showToast('⚡ Đã kích hoạt đèn trợ sáng tăng độ nét')" class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-white cursor-pointer"><i class="fa-solid fa-bolt-lightning text-xs"></i></button>
+                </div>
+
+                <!-- Khung ngắm chụp hình hóa đơn -->
+                <div class="flex-1 flex items-center justify-center p-6 relative">
+                    <div class="w-full aspect-[3/4] border border-white/20 rounded-3xl relative flex flex-col items-center justify-center bg-slate-900/40 backdrop-blur-[1px] shadow-2xl">
+                        <!-- 4 góc tiêu cự quét -->
+                        <div class="absolute top-[-2px] left-[-2px] w-8 h-8 border-t-4 border-l-4 border-blue-500 rounded-tl-xl"></div>
+                        <div class="absolute top-[-2px] right-[-2px] w-8 h-8 border-t-4 border-r-4 border-blue-500 rounded-tr-xl"></div>
+                        <div class="absolute bottom-[-2px] left-[-2px] w-8 h-8 border-b-4 border-l-4 border-blue-500 rounded-bl-xl"></div>
+                        <div class="absolute bottom-[-2px] right-[-2px] w-8 h-8 border-b-4 border-r-4 border-blue-500 rounded-br-xl"></div>
+                        
+                        <!-- Tia quét laser chuyển động hiệu ứng -->
+                        <div class="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-blue-500 to-transparent shadow-[0_0_15px_#3b82f6] top-12 animate-[bounce_4s_infinite]"></div>
+                        
+                        <div class="text-center p-6 space-y-2 z-10 max-w-xs">
+                            <i class="fa-solid fa-expand text-3xl text-blue-400 animate-pulse"></i>
+                            <p class="text-xs font-bold text-slate-200">Đặt hoá đơn mua hàng vào khung</p>
+                            <p class="text-[10px] text-slate-500 font-medium">Hệ thống tự nhận diện tên hàng, số lượng và tổng tiền</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bảng điều khiển nút chụp hành động -->
+                <div class="p-8 bg-black/40 flex justify-between items-center px-12 z-10">
+                    <button onclick="showToast('📁 Đang mở album ảnh điện thoại...')" class="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-slate-200 cursor-pointer hover:bg-white/20"><i class="fa-regular fa-images text-base"></i></button>
+                    <button onclick="triggerScanInvoice()" class="w-20 h-20 bg-white rounded-full p-1 flex items-center justify-center cursor-pointer active:scale-90 transition-transform shadow-2xl">
+                        <div class="w-full h-full rounded-full border-4 border-slate-950 bg-white flex items-center justify-center shadow-inner"></div>
+                    </button>
+                    <button onclick="showToast('ℹ️ Mẹo: Giữ chắc tay, căn góc thẳng để AI đọc chuẩn nhất')" class="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-slate-200 cursor-pointer hover:bg-white/20"><i class="fa-regular fa-circle-question text-base"></i></button>
+                </div>
+            </div>
+
+            <!-- =========================================================================
+                 MÀN HÌNH 4: TẠO ĐƠN HÀNG / GỌI MÓN (CỦA CÔ LAN)
+            ========================================================================= -->
+            <div id="create-order-screen" class="screen screen-transition p-6 overflow-y-auto flex-1 space-y-5 custom-scroll pt-14 pb-6 hidden bg-slate-50">
+                <div class="flex items-center justify-between">
+                    <button onclick="goToScreen('main-screen', 'home-nav')" class="w-10 h-10 bg-white shadow-xs rounded-xl flex items-center justify-center text-slate-700 cursor-pointer"><i class="fa-solid fa-chevron-left text-sm"></i></button>
+                    <h2 class="text-base font-bold text-slate-900">Bán Hàng / Gọi Món</h2>
+                    <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">Bàn số 05</span>
+                </div>
+
+                <!-- Danh sách thực đơn món ăn -->
+                <div class="space-y-3">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide block px-1">Menu các món tại quán</span>
+                    
+                    <div class="p-3.5 bg-white border border-slate-100 rounded-2xl flex justify-between items-center shadow-xs">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center text-red-600 text-lg"><i class="fa-solid fa-bowl-rice"></i></div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-800">Phở Bò Tái Nạm</h4>
+                                <p class="text-[11px] font-bold text-blue-600 mt-0.5">45.000đ</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5 bg-slate-50 p-1 rounded-xl border border-slate-100">
+                            <button onclick="updateFoodQty('tai-nam', -1)" class="w-7 h-7 bg-white text-slate-600 rounded-lg text-xs font-black shadow-xs cursor-pointer">-</button>
+                            <span id="qty-tai-nam" class="w-5 text-center text-xs font-bold text-slate-800">2</span>
+                            <button onclick="updateFoodQty('tai-nam', 1)" class="w-7 h-7 bg-white text-slate-600 rounded-lg text-xs font-black shadow-xs cursor-pointer">+</button>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 bg-white border border-slate-100 rounded-2xl flex justify-between items-center shadow-xs">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 text-lg"><i class="fa-solid fa-bowl-food"></i></div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-800">Phở Gà Chân Cánh</h4>
+                                <p class="text-[11px] font-bold text-blue-600 mt-0.5">50.000đ</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5 bg-slate-50 p-1 rounded-xl border border-slate-100">
+                            <button onclick="updateFoodQty('pho-ga', -1)" class="w-7 h-7 bg-white text-slate-600 rounded-lg text-xs font-black shadow-xs cursor-pointer">-</button>
+                            <span id="qty-pho-ga" class="w-5 text-center text-xs font-bold text-slate-800">1</span>
+                            <button onclick="updateFoodQty('pho-ga', 1)" class="w-7 h-7 bg-white text-slate-600 rounded-lg text-xs font-black shadow-xs cursor-pointer">+</button>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 bg-white border border-slate-100 rounded-2xl flex justify-between items-center shadow-xs">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-orange-50 rounded-xl flex items-center justify-center text-orange-600 text-base"><i class="fa-solid fa-bread-slice"></i></div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-800">Quẩy giòn rụm</h4>
+                                <p class="text-[11px] font-bold text-blue-600 mt-0.5">5.000đ/chiếc</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5 bg-slate-50 p-1 rounded-xl border border-slate-100">
+                            <button onclick="updateFoodQty('quay', -1)" class="w-7 h-7 bg-white text-slate-600 rounded-lg text-xs font-black shadow-xs cursor-pointer">-</button>
+                            <span id="qty-quay" class="w-5 text-center text-xs font-bold text-slate-800">4</span>
+                            <button onclick="updateFoodQty('quay', 1)" class="w-7 h-7 bg-white text-slate-600 rounded-lg text-xs font-black shadow-xs cursor-pointer">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tổng hợp hóa đơn chi tiết hóa đơn nháp -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 space-y-3 shadow-xs text-xs font-medium text-slate-500">
+                    <div class="flex justify-between"><span>Tiền phở bò (x2):</span><span class="font-bold text-slate-800">90.000đ</span></div>
+                    <div class="flex justify-between"><span>Tiền phở gà (x1):</span><span class="font-bold text-slate-800">50.000đ</span></div>
+                    <div class="flex justify-between"><span>Tiền quẩy ăn kèm (x4):</span><span class="font-bold text-slate-800">20.000đ</span></div>
+                    <div class="border-t border-slate-100 pt-3 flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-900">Tổng thanh toán đơn:</span>
+                        <span class="text-lg font-black text-red-600" id="total-order-money">160.000đ</span>
+                    </div>
+                </div>
+
+                <button onclick="checkoutOrder()" class="w-full bg-blue-600 text-white font-bold py-4 rounded-2xl cursor-pointer shadow-lg shadow-blue-500/20 text-xs uppercase tracking-wider">
+                    <i class="fa-solid fa-print mr-1"></i> Thanh toán & In nhà bếp
+                </button>
+            </div>
+
+            <!-- =========================================================================
+                 MÀN HÌNH 5: KHO NGUYÊN LIỆU VÀ VẬT TƯ
+            ========================================================================= -->
+            <div id="warehouse-screen" class="screen screen-transition p-6 overflow-y-auto flex-1 space-y-5 custom-scroll pt-14 pb-6 hidden bg-slate-50">
+                <div class="flex items-center justify-between">
+                    <button onclick="goToScreen('main-screen', 'home-nav')" class="w-10 h-10 bg-white shadow-xs rounded-xl flex items-center justify-center text-slate-700 cursor-pointer"><i class="fa-solid fa-chevron-left text-sm"></i></button>
+                    <h2 class="text-base font-bold text-slate-900">Kho Nguyên Liệu</h2>
+                    <button onclick="showToast('🔄 Đã làm mới số liệu kiểm kho thực tế!')" class="w-10 h-10 bg-white shadow-xs rounded-xl flex items-center justify-center text-blue-600 cursor-pointer"><i class="fa-solid fa-rotate text-xs"></i></button>
+                </div>
+
+                <div class="p-4 bg-gradient-to-br from-red-50 to-orange-50 border border-red-200 rounded-2xl flex justify-between items-center shadow-xs">
+                    <div class="space-y-0.5">
+                        <span class="text-[10px] font-extrabold bg-red-100 text-red-700 px-2 py-0.5 rounded-md uppercase tracking-wider">Nguy cấp</span>
+                        <h4 class="text-xs font-bold text-slate-800 pt-1">Bánh phở tươi còn dưới mốc</h4>
+                        <p class="text-[11px] text-red-600 font-medium">Hiện tại còn <span class="font-extrabold text-sm">3.0 kg</span></p>
+                    </div>
+                    <button onclick="orderMoreItem('Bánh phở tươi')" class="px-3 py-2 bg-red-600 text-white text-xs font-bold rounded-xl shadow-md active:scale-95 transition-transform cursor-pointer">Nhập gấp</button>
+                </div>
+
+                <div class="space-y-2.5">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide block px-1">Tình trạng vật tư chi tiết</span>
+                    <div class="p-3.5 bg-white border border-slate-100 rounded-2xl flex justify-between items-center shadow-xs">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl">🥩</span>
+                            <h5 class="text-xs font-bold text-slate-800">Thịt bò tái, nạm thăn</h5>
+                        </div>
+                        <span class="text-xs font-black text-slate-900 block">18.5 kg</span>
+                    </div>
+                    <div class="p-3.5 bg-white border border-slate-100 rounded-2xl flex justify-between items-center shadow-xs">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl">🦴</span>
+                            <h5 class="text-xs font-bold text-slate-800">Xương ống bò hầm nước dùng</h5>
+                        </div>
+                        <span class="text-xs font-black text-slate-900 block">45.0 kg</span>
+                    </div>
+                    <div class="p-3.5 bg-white border border-slate-100 rounded-2xl flex justify-between items-center shadow-xs">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl">🌶️</span>
+                            <h5 class="text-xs font-bold text-slate-800">Gia vị tương ớt, tương đen tỏi ngâm</h5>
+                        </div>
+                        <span class="text-xs font-black text-slate-900 block">12 lít</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =========================================================================
+                 MÀN HÌNH 6: BÁO CÁO DOANH THU & ĐỒ THỊ CHI TIẾT
+            ========================================================================= -->
+            <div id="report-screen" class="screen screen-transition p-6 overflow-y-auto flex-1 space-y-5 custom-scroll pt-14 pb-6 hidden bg-slate-50">
+                <h2 class="text-xl font-black text-slate-900">Báo Cáo Tài Chính</h2>
+                
+                <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm space-y-5">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-800">Biểu đồ doanh số tuần này</span>
+                        <span class="text-[11px] text-blue-600 font-bold bg-blue-50 px-2 py-0.5 rounded-md">Doanh thu đạt đỉnh</span>
+                    </div>
+                    <!-- Đồ thị thanh cột kéo dài đầy đủ dòng -->
+                    <div class="flex justify-between items-end h-36 px-2 pt-4 relative">
+                        <div class="absolute left-0 right-0 top-4 border-b border-slate-100"></div>
+                        <div class="absolute left-0 right-0 top-16 border-b border-slate-100"></div>
+                        <div class="absolute left-0 right-0 top-28 border-b border-slate-100"></div>
+                        
+                        <div class="w-8 bg-slate-100 h-16 rounded-t-lg text-center relative z-10"><span class="text-[9px] text-slate-500 font-semibold absolute -bottom-5 left-1/2 -translate-x-1/2">Th 2</span></div>
+                        <div class="w-8 bg-slate-100 h-24 rounded-t-lg text-center relative z-10"><span class="text-[9px] text-slate-500 font-semibold absolute -bottom-5 left-1/2 -translate-x-1/2">Th 3</span></div>
+                        <div class="w-8 bg-slate-100 h-20 rounded-t-lg text-center relative z-10"><span class="text-[9px] text-slate-500 font-semibold absolute -bottom-5 left-1/2 -translate-x-1/2">Th 4</span></div>
+                        <div class="w-8 bg-slate-100 h-32 rounded-t-lg text-center relative z-10"><span class="text-[9px] text-slate-500 font-semibold absolute -bottom-5 left-1/2 -translate-x-1/2">Th 5</span></div>
+                        <div class="w-8 bg-linear-to-t from-blue-600 to-indigo-500 h-34 rounded-t-lg text-center relative z-10 shadow-md"><span class="text-[9px] text-blue-600 font-black absolute -bottom-5 left-1/2 -translate-x-1/2">Nay</span></div>
+                    </div>
+                    <div class="pt-2"></div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 space-y-2 text-xs font-semibold text-slate-600">
+                    <div class="flex justify-between py-1 border-b border-slate-50"><span>Tổng thu tuần qua:</span><span class="text-slate-900 font-bold">24.500.000đ</span></div>
+                    <div class="flex justify-between py-1 border-b border-slate-50"><span>Tổng chi nhập kho:</span><span class="text-red-600 font-bold">8.900.000đ</span></div>
+                    <div class="flex justify-between py-1"><span>Lợi nhuận ròng dự tính:</span><span class="text-emerald-600 font-black">+15.600.000đ</span></div>
+                </div>
+            </div>
+
+            <!-- =========================================================================
+                 MÀN HÌNH 7: SỔ LƯU ĐƠN HÀNG HÀNG NGÀY
+            ========================================================================= -->
+            <div id="orders-screen" class="screen screen-transition p-6 overflow-y-auto flex-1 space-y-4 custom-scroll pt-14 pb-6 hidden bg-slate-50">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-xl font-black text-slate-900">Sổ Đơn Hàng</h2>
+                    <span class="text-xs text-slate-400 font-medium">Hôm nay</span>
+                </div>
+                
+                <div class="space-y-3" id="orders-list-container">
+                    <div class="p-4 bg-white border border-slate-100 rounded-2xl shadow-xs space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-extrabold text-blue-600">Đơn hàng #3942</span>
+                            <span class="text-[10px] text-emerald-700 font-extrabold bg-emerald-50 px-2 py-0.5 rounded-md">Đã hoàn thành</span>
+                        </div>
+                        <p class="text-xs font-bold text-slate-800">2 Bát Phở Bò Tái Nạm + 4 Quẩy giòn</p>
+                        <div class="flex justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-50"><span>11:45 • Tiền mặt</span><span class="font-bold text-slate-900">160.000đ</span></div>
+                    </div>
+
+                    <div class="p-4 bg-white border border-slate-100 rounded-2xl shadow-xs space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-extrabold text-blue-600">Đơn hàng #3941</span>
+                            <span class="text-[10px] text-emerald-700 font-extrabold bg-emerald-50 px-2 py-0.5 rounded-md">Đã hoàn thành</span>
+                        </div>
+                        <p class="text-xs font-bold text-slate-800">1 Bát Phở Gà Đặc Biệt</p>
+                        <div class="flex justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-50"><span>11:20 • Chuyển khoản</span><span class="font-bold text-slate-900">50.000đ</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =========================================================================
+                 MÀN HÌNH 8: CÀI ĐẶT CẤU HÌNH ỨNG DỤNG
+            ========================================================================= -->
+            <div id="settings-screen" class="screen screen-transition p-6 overflow-y-auto flex-1 space-y-5 custom-scroll pt-14 pb-6 hidden bg-slate-50">
+                <h2 class="text-xl font-black text-slate-900">Cài Đặt Cấu Hình</h2>
+                
+                <div class="bg-white rounded-3xl border border-slate-100 divide-y divide-slate-100 text-xs font-medium text-slate-700 shadow-sm overflow-hidden">
+                    <div onclick="showToast('🏪 Đang mở cài đặt thông tin quán phở Cô Lan...')" class="p-4 flex justify-between items-center cursor-pointer hover:bg-slate-50">
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-store text-slate-400"></i> <span>Thông tin quán của cô</span></div>
+                        <i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i>
+                    </div>
+                    <div onclick="showToast('🖨️ Đang kết nối thử nghiệm máy in hóa đơn k80...')" class="p-4 flex justify-between items-center cursor-pointer hover:bg-slate-50">
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-print text-slate-400"></i> <span>Cài đặt kết nối máy in hóa đơn</span></div>
+                        <i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i>
+                    </div>
+                    <div onclick="showToast('🔒 Đang bảo mật mã hóa cơ sở dữ liệu...')" class="p-4 flex justify-between items-center cursor-pointer hover:bg-slate-50">
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-slate-400"></i> <span>Bảo mật dữ liệu đám mây</span></div>
+                        <i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- THANH ĐIỀU HƯỚNG BOTTOM MENU CHÂN TRANG -->
+        <div id="bottom-nav" class="bg-white/90 backdrop-blur-md border-t border-slate-100 px-4 pt-3 pb-5 grid grid-cols-4 gap-1 text-center z-40">
+            <button id="home-nav" onclick="goToScreen('main-screen', 'home-nav')" class="nav-btn flex flex-col items-center gap-1 cursor-pointer text-blue-600 font-bold">
+                <i class="fa-solid fa-house-chimney text-lg"></i><span class="text-[10px]">Trang chủ</span>
+            </button>
+            <button id="report-nav" onclick="goToScreen('report-screen', 'report-nav')" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-medium cursor-pointer">
+                <i class="fa-solid fa-chart-column text-lg"></i><span class="text-[10px]">Báo cáo</span>
+            </button>
+            <button id="orders-nav" onclick="goToScreen('orders-screen', 'orders-nav')" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-medium cursor-pointer">
+                <i class="fa-solid fa-rectangle-list text-lg"></i><span class="text-[10px]">Đơn hàng</span>
+            </button>
+            <button id="settings-nav" onclick="goToScreen('settings-screen', 'settings-nav')" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-medium cursor-pointer">
+                <i class="fa-solid fa-sliders text-lg"></i><span class="text-[10px]">Cài đặt</span>
+            </button>
+        </div>
+
+        <!-- BẢNG MODAL TRỢ LÝ TRÍ TUỆ NHÂN TẠO AI -->
+        <div id="aiModal" class="absolute inset-0 bg-slate-950/50 backdrop-blur-xs flex items-end justify-center z-50 hidden opacity-0 transition-all duration-300">
+            <div class="bg-white w-full rounded-t-[40px] p-6 space-y-4 transform translate-y-full transition-transform duration-300 shadow-2xl">
+                <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-2"></div>
+                <div class="flex items-center gap-2 text-indigo-600 font-black text-base"><i class="fa-solid fa-brain"></i><span>Trợ Lý Gợi Ý AI</span></div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Dự báo giá xương ống tuần này có xu hướng hạ nhiệt nhẹ, tuy nhiên rau hành có thể đắt đỏ do mưa lớn kéo dài, cô chú ý nhập hàng vừa phải để tối ưu chi phí ạ.
+                </p>
+                <button onclick="closeAiModal()" class="w-full bg-slate-900 text-white font-bold py-4 rounded-2xl cursor-pointer text-xs uppercase tracking-wider">Cháu cảm ơn cô đã hiểu</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- KHỐI LOGIC XỬ LÝ SỰ KIỆN TOÀN BỘ CHƯƠNG TRÌNH -->
+    <script>
+        // Hàm chuyển đổi qua lại giữa các màn hình
+        function goToScreen(screenId, navId) {
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+            
+            if (screenId === 'camera-screen') {
+                document.getElementById('bottom-nav').classList.add('hidden');
+            } else {
+                document.getElementById('bottom-nav').classList.remove('hidden');
+            }
+
+            if (navId) {
+                document.querySelectorAll('.nav-btn').forEach(btn => btn.className = 'nav-btn flex flex-col items-center gap-1 text-slate-400 font-medium cursor-pointer');
+                document.getElementById(navId).className = 'nav-btn flex flex-col items-center gap-1 text-blue-600 font-bold cursor-pointer';
+            }
+        }
+
+        // Hàm bật hộp thông báo ngắn Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').innerText = message;
+            toast.classList.remove('-translate-y-28', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('-translate-y-28', 'opacity-0');
+            }, 3000);
+        }
+
+        // Đổi trạng thái Thu hoặc Chi
+        function toggleThuChi(button, mode) {
+            button.parentElement.querySelectorAll('button').forEach(btn => btn.className = 'py-3 bg-white border border-slate-200 text-slate-500 rounded-2xl font-bold text-xs cursor-pointer');
+            if (mode === 'thu') {
+                button.className = 'py-3 bg-emerald-600 text-white rounded-2xl font-bold text-xs cursor-pointer shadow-md';
+            } else {
+                button.className = 'py-3 bg-rose-600 text-white rounded-2xl font-bold text-xs cursor-pointer shadow-md';
+            }
+        }
+
+        // Lựa chọn phương thức trả tiền
+        function selectPayment(btn) {
+            document.getElementById('payment-methods').querySelectorAll('button').forEach(b => b.className = 'p-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl font-medium text-[10px]');
+            btn.className = 'p-2.5 bg-blue-50 border border-blue-200 text-blue-700 rounded-xl font-bold text-[10px]';
+        }
+
+        // Điền dữ liệu nhanh khi click chọn mẫu
+        function fillQuickThuChi(amount, note) {
+            document.getElementById('money-input').value = amount.toLocaleString('vi-VN');
+            document.getElementById('thuchi-note').value = note;
+            showToast('📋 Đã áp dụng mẫu nhập dữ liệu tự động!');
+        }
+
+        // Lưu sổ sách thu chi
+        function saveThuChi() {
+            goToScreen('main-screen', 'home-nav');
+            showToast('✅ Hệ thống đã lưu khoản chi chép thành công!');
+        }
+
+        // Tăng giảm số lượng gọi món ăn
+        function updateFoodQty(id, delta) {
+            const el = document.getElementById(`qty-${id}`);
+            let qty = parseInt(el.innerText) + delta;
+            if (qty < 0) qty = 0;
+            el.innerText = qty;
+            calculateTotal();
+        }
+
+        // Tính toán tổng số tiền dựa trên món ăn
+        function calculateTotal() {
+            const taiNam = parseInt(document.getElementById('qty-tai-nam').innerText) * 45000;
+            const phoGa = parseInt(document.getElementById('qty-pho-ga').innerText) * 50000;
+            const quay = parseInt(document.getElementById('qty-quay').innerText) * 50000; // ví dụ 5k chiếc
+            const total = taiNam + phoGa + (parseInt(document.getElementById('qty-quay').innerText) * 5000);
+            document.getElementById('total-order-money').innerText = total.toLocaleString('vi-VN') + 'đ';
+        }
+
+        // Thanh toán đơn gọi món
+        function checkoutOrder() {
+            goToScreen('orders-screen', 'orders-nav');
+            showToast('🖨️ Đã gửi dữ liệu, đang in phiếu hóa đơn bếp!');
+        }
+
+        // Kích hoạt cơ chế AI quét hóa đơn chụp ảnh bằng Camera
+        function triggerScanInvoice() {
+            showToast('📸 AI đang xử lý tách chữ văn bản OCR từ ảnh...');
+            setTimeout(() => {
+                fillQuickThuChi(850000, 'AI tự nhận diện: Nhập hóa đơn sỉ 25kg Xương ống bò');
+                goToScreen('thuchi-screen');
+            }, 1500);
+        }
+
+        // Đặt thêm vật tư kho hàng
+        function orderMoreItem(name) { 
+            showToast(`🛒 Đã tự động gửi yêu cầu nhập thêm: ${name}`); 
+        }
+
+        // Đóng mở bảng tư vấn thông minh AI
+        function openAiModal() {
+            document.getElementById('aiModal').classList.remove('hidden');
+            setTimeout(() => { 
+                document.getElementById('aiModal').classList.remove('opacity-0'); 
+                document.getElementById('aiModal').querySelector('div').classList.remove('translate-y-full'); 
+            }, 20);
+        }
+        function closeAiModal() {
+            document.getElementById('aiModal').classList.add('opacity-0'); 
+            document.getElementById('aiModal').querySelector('div').classList.add('translate-y-full');
+            setTimeout(() => document.getElementById('aiModal').classList.add('hidden'), 300);
+        }
+    </script>
+</body>
+</html>
